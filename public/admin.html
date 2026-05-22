@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yönetim | TIKTOK</title>
+  <link rel="icon" href="/tiktok icon.png">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #121212;
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    /* LOGIN */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: #121212;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .login-box {
+      width: 388px;
+      padding: 0 20px;
+      text-align: center;
+    }
+    .login-box .logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .login-box .logo-row img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .login-box .logo-row span {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+    }
+    .login-box h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .login-box .sub {
+      color: rgba(255,255,255,0.4);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 14px;
+      transition: border-color 0.2s;
+    }
+    .login-box input:focus { border-color: #FE2C55; }
+    .login-box input::placeholder { color: rgba(255,255,255,0.25); font-size: 14px; }
+    .login-box .btn {
+      width: 100%;
+      padding: 14px;
+      background: #FE2C55;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .login-box .btn:hover { opacity: 0.9; }
+    .login-error {
+      color: #FE2C55;
+      font-size: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    /* DASHBOARD */
+    .dashboard { display: none; }
+    .dashboard.active { display: block; }
+
+    .navbar {
+      background: #1e1e1e;
+      border-bottom: 1px solid #2e2e2e;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .navbar-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .navbar-brand span {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      background: #FE2C55;
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .nav-btn {
+      padding: 7px 14px;
+      border-radius: 4px;
+      border: 1px solid #2e2e2e;
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: #2e2e2e; color: #fff; }
+    .nav-btn.danger { color: #FE2C55; border-color: rgba(254,44,85,0.3); }
+    .nav-btn.danger:hover { background: rgba(254,44,85,0.1); }
+
+    /* STATS */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 20px 24px;
+    }
+    .stat {
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+    .stat .label {
+      color: rgba(255,255,255,0.4);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .stat .val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .stat .val.pink { color: #FE2C55; }
+    .stat .val.cyan { color: #00F2EA; }
+
+    /* TABLE */
+    .table-section {
+      padding: 0 24px 24px;
+    }
+    .table-card {
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: #161616;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      color: rgba(255,255,255,0.35);
+      font-weight: 600;
+      border-bottom: 1px solid #2e2e2e;
+    }
+    tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #232323;
+      font-size: 14px;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #232323; }
+    .cell-mono {
+      font-family: 'SF Mono', 'Consolas', monospace;
+      background: rgba(255,255,255,0.04);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      display: inline-block;
+      color: #00F2EA;
+    }
+    .cell-dim {
+      color: rgba(255,255,255,0.3);
+      font-size: 12px;
+    }
+    .cell-id {
+      color: rgba(255,255,255,0.2);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .btn-del {
+      background: transparent;
+      color: #FE2C55;
+      border: 1px solid rgba(254,44,85,0.2);
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .btn-del:hover { background: rgba(254,44,85,0.1); }
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      color: rgba(255,255,255,0.25);
+    }
+    .empty-state p { font-size: 14px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .navbar { padding: 0 16px; }
+      .navbar-right { gap: 6px; }
+      .table-section { padding: 0 16px 16px; overflow-x: auto; }
+      table { min-width: 650px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <div class="logo-row">
+        <img src="/tiktok icon.png" alt="TikTok">
+        <span>TikTok</span>
+      </div>
+      <h2>Yönetici girişi</h2>
+      <p class="sub">Devam etmek için şifrenizi girin</p>
+      <form id="loginForm">
+        <input type="password" id="adminPass" placeholder="Şifre" required>
+        <button type="submit" class="btn">Giriş yap</button>
+      </form>
+      <div class="login-error" id="loginError">Şifre hatalı. Tekrar deneyin.</div>
+    </div>
+  </div>
+
+  <div class="dashboard" id="dashboard">
+    <nav class="navbar">
+      <div class="navbar-brand">
+        <img src="/tiktok icon.png" alt="TikTok">
+        <span>TikTok</span>
+      </div>
+      <div class="navbar-right">
+        <span class="badge" id="totalCount">0</span>
+        <button class="nav-btn" onclick="loadData()">Yenile</button>
+        <button class="nav-btn danger" onclick="deleteAll()">Temizle</button>
+        <button class="nav-btn" onclick="logout()">Çıkış</button>
+      </div>
+    </nav>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="label">Toplam kayıt</div>
+        <div class="val pink" id="statTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Bugün</div>
+        <div class="val cyan" id="statToday">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Son gönderim</div>
+        <div class="val" id="statLast" style="font-size:14px;color:rgba(255,255,255,0.5);">-</div>
+      </div>
+    </div>
+
+    <div class="table-section">
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Şifre 1</th>
+              <th>Şifre 2</th>
+              <th>IP</th>
+              <th>Tarayıcı</th>
+              <th>Tarih</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty-state hidden" id="emptyState">
+          <p>Henüz kayıt yok</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let authToken = '';
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('adminPass').value;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pass })
+        });
+        const data = await res.json();
+        if (data.success) {
+          authToken = data.token;
+          document.getElementById('loginOverlay').classList.add('hidden');
+          document.getElementById('dashboard').classList.add('active');
+          loadData();
+        } else {
+          document.getElementById('loginError').style.display = 'block';
+        }
+      } catch {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    });
+
+    async function loadData() {
+      try {
+        const res = await fetch('/api/admin/submissions', {
+          headers: { 'Authorization': 'Basic ' + authToken }
+        });
+        const data = await res.json();
+        const tbody = document.getElementById('tableBody');
+        const empty = document.getElementById('emptyState');
+
+        document.getElementById('totalCount').textContent = data.length;
+        document.getElementById('statTotal').textContent = data.length;
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('statToday').textContent =
+          data.filter(r => r.created_at && r.created_at.startsWith(today)).length;
+
+        if (data.length > 0) {
+          const last = new Date(data[0].created_at + 'Z');
+          document.getElementById('statLast').textContent = last.toLocaleString('tr-TR');
+        } else {
+          document.getElementById('statLast').textContent = '-';
+        }
+
+        if (data.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = data.map(row => {
+          const d = new Date(row.created_at + 'Z').toLocaleString('tr-TR');
+          const ua = row.user_agent ? row.user_agent.substring(0, 30) + '...' : '-';
+          return `<tr>
+            <td class="cell-id">${row.id}</td>
+            <td><span class="cell-mono">${esc(row.password1)}</span></td>
+            <td><span class="cell-mono">${esc(row.password2)}</span></td>
+            <td class="cell-dim">${esc(row.ip_address || '-')}</td>
+            <td class="cell-dim" title="${esc(row.user_agent || '')}">${esc(ua)}</td>
+            <td class="cell-dim">${d}</td>
+            <td><button class="btn-del" onclick="del(${row.id})">Sil</button></td>
+          </tr>`;
+        }).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    async function del(id) {
+      if (!confirm('Bu kaydı silmek istediğinize emin misiniz?')) return;
+      await fetch('/api/admin/submissions/' + id, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Basic ' + authToken }
+      });
+      loadData();
+    }
+
+    async function deleteAll() {
+      if (!confirm('Tüm kayıtlar silinecek. Emin misiniz?')) return;
+      await fetch('/api/admin/submissions/all', {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Basic ' + authToken }
+      });
+      loadData();
+    }
+
+    function logout() {
+      authToken = '';
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      document.getElementById('dashboard').classList.remove('active');
+      document.getElementById('adminPass').value = '';
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>
